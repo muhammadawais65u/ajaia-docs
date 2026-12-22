@@ -109,7 +109,7 @@ describe('Netlify blob-backed handler', () => {
 
 describe('Netlify modern-function wrapper (Request -> event -> Response)', () => {
   it('handles sign-in cookies, JSON and multipart uploads end to end', async () => {
-    const { toEvent, toResponse } = await import('../netlify/functions/api.mjs');
+    const { toEvent, toResponse } = await import('../netlify/core.mjs');
     const base = 'https://example.netlify.app';
     const send = async (req) => toResponse(await handler(await toEvent(req), {}));
 
