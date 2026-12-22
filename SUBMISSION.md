@@ -6,7 +6,7 @@ A lightweight collaborative document editor: create and format documents, import
 
 | | |
 |---|---|
-| **Live product** | https://idyllic-kringle-d1c5d3.netlify.app |
+| **Live product** | https://ajaia-docs1.netlify.app |
 | **Google Drive folder** | _<paste the Drive folder link>_ |
 | **Walkthrough video** | _<paste the Loom / YouTube link>_ |
 | **Source code** | https://github.com/muhammadawais65u/ajaia-docs (same code is in the Drive folder) |

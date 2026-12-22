@@ -2,7 +2,7 @@
 
 A lightweight collaborative document editor: create and format documents, import files, and share them with other people as editors or viewers.
 
-**Live demo:** https://idyllic-kringle-d1c5d3.netlify.app
+**Live demo:** https://ajaia-docs1.netlify.app
 
 ## Demo accounts
 
