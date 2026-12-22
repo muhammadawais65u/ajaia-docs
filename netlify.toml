@@ -9,13 +9,8 @@
 [functions]
   node_bundler = "esbuild"
 
-# API requests go to the function; everything else is the React app.
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/api/:splat"
-  status = 200
-  force = true
-
+# /api/* is routed to the function by its own `config.path`;
+# everything else is the React app.
 [[redirects]]
   from = "/*"
   to = "/index.html"

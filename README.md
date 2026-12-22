@@ -61,7 +61,7 @@ Sample files to try the upload with are in [`samples/`](samples/).
 
 ## Tests
 
-`npm test` runs 22 tests (Vitest + Supertest, in-memory database).
+`npm test` runs 23 tests (Vitest + Supertest, in-memory database).
 
 `test/api.test.js` covers:
 

@@ -106,3 +106,32 @@ describe('Netlify blob-backed handler', () => {
     expect(res.statusCode).toBe(401);
   });
 });
+
+describe('Netlify modern-function wrapper (Request -> event -> Response)', () => {
+  it('handles sign-in cookies, JSON and multipart uploads end to end', async () => {
+    const { toEvent, toResponse } = await import('../netlify/functions/api.mjs');
+    const base = 'https://example.netlify.app';
+    const send = async (req) => toResponse(await handler(await toEvent(req), {}));
+
+    const login = await send(new Request(`${base}/api/session`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'alice@ajaia.test' }),
+    }));
+    expect(login.status).toBe(200);
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    expect(cookie).toMatch(/^uid=/);
+
+    const form = new FormData();
+    form.append('file', new Blob(['# Hello\n\n- one\n- two\n']), 'hello.md');
+    const imported = await send(new Request(`${base}/api/import`, { method: 'POST', headers: { cookie }, body: form }));
+    expect(imported.status).toBe(201);
+    const doc = await imported.json();
+    expect(doc.title).toBe('hello');
+    expect(doc.content).toContain('<h1>Hello</h1>');
+
+    const list = await send(new Request(`${base}/api/documents`, { headers: { cookie } }));
+    expect((await list.json()).owned.map((d) => d.title)).toEqual(['hello']);
+
+    const removed = await send(new Request(`${base}/api/documents/${doc.id}`, { method: 'DELETE', headers: { cookie } }));
+    expect(removed.status).toBe(204);
+  });
+});
