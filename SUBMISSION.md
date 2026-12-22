@@ -7,7 +7,7 @@ A lightweight collaborative document editor: create and format documents, import
 | | |
 |---|---|
 | **Live product** | https://ajaia-docs1.netlify.app |
-| **Google Drive folder** | _<paste the Drive folder link>_ |
+| **Google Drive folder** | https://drive.google.com/file/d/1nXUfFQAqSfkEqX9X6KFfWA0Ee3XQlLBi/view?usp=sharing |
 | **Walkthrough video** | _<paste the Loom / YouTube link>_ |
 | **Source code** | https://github.com/muhammadawais65u/ajaia-docs (same code is in the Drive folder) |
 
