@@ -11,9 +11,6 @@ export const SEED_USERS = [
 ];
 
 const SCHEMA = `
-  PRAGMA foreign_keys = ON;
-  PRAGMA journal_mode = WAL;
-
   CREATE TABLE IF NOT EXISTS users (
     id    TEXT PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
@@ -42,9 +39,12 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_shares_user ON shares(user_id);
 `;
 
-export function openDb(file = ':memory:') {
+// journalMode: WAL for the long-running server; DELETE when the file is
+// shipped around as a single blob (Netlify), so all data is in one file.
+export function openDb(file = ':memory:', { journalMode = 'WAL' } = {}) {
   if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
+  db.exec(`PRAGMA foreign_keys = ON; PRAGMA journal_mode = ${journalMode === 'DELETE' ? 'DELETE' : 'WAL'};`);
   db.exec(SCHEMA);
   const insert = db.prepare('INSERT OR IGNORE INTO users (id, email, name) VALUES (?, ?, ?)');
   for (const u of SEED_USERS) insert.run(u.id, u.email, u.name);

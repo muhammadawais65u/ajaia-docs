@@ -49,4 +49,4 @@ export const api = {
 };
 
 export const UPLOAD_ACCEPT = '.txt,.md,.markdown,.docx';
-export const UPLOAD_HINT = 'Supports .txt, .md and .docx (up to 5 MB)';
+export const UPLOAD_HINT = 'Supports .txt, .md and .docx (up to 4 MB)';

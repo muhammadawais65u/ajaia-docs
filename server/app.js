@@ -230,7 +230,7 @@ export function createApp({ db, sessionSecret = 'dev-only-secret', secureCookies
   // ---- file upload -------------------------------------------------------
   const singleFile = (req, res, next) =>
     upload.single('file')(req, res, (err) => {
-      if (err?.code === 'LIMIT_FILE_SIZE') return next(new HttpError(413, 'File is too large (5 MB limit).'));
+      if (err?.code === 'LIMIT_FILE_SIZE') return next(new HttpError(413, 'File is too large (4 MB limit).'));
       if (err) return next(new HttpError(400, err.message));
       if (!req.file) return next(new HttpError(400, 'Attach a file in the "file" field.'));
       next();

@@ -34,7 +34,8 @@ export function sanitizeContent(html) {
 }
 
 export const MAX_CONTENT_BYTES = 1_000_000; // 1 MB of HTML per document
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB per uploaded file
+// 4 MB: base64-encoded it still fits Netlify Functions' 6 MB request limit.
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 export const SUPPORTED_EXTENSIONS = ['.txt', '.md', '.markdown', '.docx'];
 
 function escapeHtml(s) {

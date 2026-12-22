@@ -2,7 +2,7 @@
 
 ## Shape
 
-One Node.js service: Express serves a JSON API under `/api` and the built React app for everything else. SQLite (Node's built-in `node:sqlite`) holds users, documents and shares. One deployable, one process, no paid services.
+Express serves a JSON API under `/api`; React (Vite) is the frontend. SQLite (Node's built-in `node:sqlite`) holds users, documents and shares. Locally it runs as one Node process. On Netlify, the static frontend is served from the CDN and the same Express app runs inside one Netlify Function, with the SQLite file stored in Netlify Blobs. No paid services.
 
 ```
 Browser (React + TipTap)  ──fetch /api──▶  Express (auth, access checks, sanitize)  ──▶  SQLite
@@ -28,7 +28,8 @@ Data model:
 | HTML as the storage format | Imports (docx/md) produce HTML, and TipTap reads and writes it losslessly for the supported nodes. Easy to inspect and export. | Less structured than ProseMirror JSON; harder to diff or merge. |
 | Optimistic locking + polling instead of real-time CRDT (Yjs) | Shows clear, correct intent in the time available; no websocket infrastructure. | Two people typing in the same doc at the same moment: the second save gets a conflict and must reload, instead of merging. |
 | Mocked auth (pick a seeded user, signed httpOnly cookie) | The brief is about sharing, not identity. The cookie is HMAC-signed, so the user id cannot be forged by editing it. | No passwords; anyone with the URL can sign in as a demo user. |
-| SQLite via `node:sqlite` | No native compilation, no external DB, trivial local setup. | On Render's free tier the file is ephemeral (resets on redeploy or idle restart). |
+| SQLite via `node:sqlite` | No native compilation, no external DB, trivial local setup. | Functions have no disk, so on Netlify the file has to live somewhere else (next row). |
+| On Netlify: SQLite file in Netlify Blobs, conditional writes | Kept all app code and tests unchanged when moving to serverless; data survives redeploys; ETag-conditional writes with retry mean concurrent saves are never lost. | Every request downloads the whole DB, and every write uploads it: fine for a demo, not for real traffic. Production would use hosted Postgres. |
 | Sharing only with existing users, two roles | Covers the brief (owner, grant access, owned vs shared) plus the "role-based permissions" stretch at little cost. | No link sharing, invites for unknown emails, or transfer of ownership. |
 | File upload creates a doc *or* inserts into the open doc | Both are common workflows; they share one conversion function, so the second costs very little. | Images in .docx are dropped (the editor does not support images yet). Tables are kept. |
 
@@ -44,4 +45,4 @@ Data model:
 1. Real-time collaboration with Yjs (replaces polling and the conflict banner) and presence avatars.
 2. Version history: snapshot `content` into a `document_versions` table on each save, with a restore button.
 3. Export to Markdown / PDF.
-4. Persistent storage on the deployment (Render disk or a free Postgres), plus a Playwright end-to-end test of the share flow.
+4. Move storage to hosted Postgres (Netlify DB / Neon) so it scales past demo traffic, plus a Playwright end-to-end test of the share flow.
