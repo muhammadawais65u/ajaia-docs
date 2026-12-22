@@ -1,0 +1,52 @@
+// Persistence layer: a single SQLite file via Node's built-in `node:sqlite`
+// (no native build step, nothing for reviewers to install or pay for).
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+export const SEED_USERS = [
+  { id: 'u_alice', email: 'alice@ajaia.test', name: 'Alice Chen' },
+  { id: 'u_bob', email: 'bob@ajaia.test', name: 'Bob Okafor' },
+  { id: 'u_carol', email: 'carol@ajaia.test', name: 'Carol Diaz' },
+];
+
+const SCHEMA = `
+  PRAGMA foreign_keys = ON;
+  PRAGMA journal_mode = WAL;
+
+  CREATE TABLE IF NOT EXISTS users (
+    id    TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name  TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS documents (
+    id         TEXT PRIMARY KEY,
+    owner_id   TEXT NOT NULL REFERENCES users(id),
+    title      TEXT NOT NULL,
+    content    TEXT NOT NULL DEFAULT '',
+    version    INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    updated_by TEXT REFERENCES users(id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_documents_owner ON documents(owner_id);
+
+  CREATE TABLE IF NOT EXISTS shares (
+    document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    user_id     TEXT NOT NULL REFERENCES users(id),
+    role        TEXT NOT NULL CHECK (role IN ('viewer', 'editor')),
+    created_at  TEXT NOT NULL,
+    PRIMARY KEY (document_id, user_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_shares_user ON shares(user_id);
+`;
+
+export function openDb(file = ':memory:') {
+  if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  db.exec(SCHEMA);
+  const insert = db.prepare('INSERT OR IGNORE INTO users (id, email, name) VALUES (?, ?, ?)');
+  for (const u of SEED_USERS) insert.run(u.id, u.email, u.name);
+  return db;
+}
