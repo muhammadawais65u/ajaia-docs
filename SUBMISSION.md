@@ -1,6 +1,6 @@
 # Submission
 
-**Live product:** _<add your Netlify URL>_
+**Live product:** https://idyllic-kringle-d1c5d3.netlify.app
 **Walkthrough video:** see [VIDEO_URL.txt](VIDEO_URL.txt)
 **Test accounts:** alice@ajaia.test, bob@ajaia.test, carol@ajaia.test (pick one on the sign-in screen; no password)
 
