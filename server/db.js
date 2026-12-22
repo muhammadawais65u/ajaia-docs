@@ -1,6 +1,13 @@
 // Persistence layer: a single SQLite file via Node's built-in `node:sqlite`
 // (no native build step, nothing for reviewers to install or pay for).
-import { DatabaseSync } from 'node:sqlite';
+// Loaded at runtime rather than with `import`: some bundlers (Netlify's)
+// rewrite `node:sqlite` to `sqlite`, which does not exist. node:sqlite has
+// no un-prefixed name, so it must be requested exactly like this.
+const sqlite = process.getBuiltinModule?.('node:sqlite');
+if (!sqlite) {
+  throw new Error(`node:sqlite is not available in Node ${process.version}. Use Node 22.13 or later.`);
+}
+const { DatabaseSync } = sqlite;
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
